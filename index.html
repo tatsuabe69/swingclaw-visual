@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwingClaw v9.3 — Visual Strategy Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@300;400;600;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0f;
+    --card: #12121a;
+    --card2: #161620;
+    --border: #1e1e2e;
+    --text: #e0e0e8;
+    --muted: #6b6b80;
+    --green: #00e676;
+    --red: #ff1744;
+    --blue: #448aff;
+    --orange: #ff9100;
+    --purple: #b388ff;
+    --cyan: #18ffff;
+    --yellow: #ffd600;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', 'Inter', sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  code, .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: rgba(10,10,15,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+    padding: 0.6rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    overflow-x: auto;
+  }
+
+  nav .logo { font-weight: 900; font-size: 1.1rem; white-space: nowrap; }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--text); }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding-top: 3rem;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(68,138,255,0.12) 0%, transparent 70%);
+    top: 10%; left: 50%; transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .hero-logo { font-size: 5rem; margin-bottom: 0.5rem; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+
+  .hero h1 {
+    font-size: 3.8rem;
+    font-weight: 900;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero .version {
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 0.3rem;
+  }
+
+  .hero .tagline {
+    font-size: 1.2rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+    font-weight: 300;
+    max-width: 500px;
+  }
+
+  .hero-specs {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .hero-spec {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.8rem 1.5rem;
+    text-align: center;
+  }
+
+  .hero-spec .label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .hero-spec .val { font-size: 1.2rem; font-weight: 700; margin-top: 0.2rem; }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    animation: bounce 2s infinite;
+    color: var(--muted);
+    font-size: 1.5rem;
+  }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(10px)} }
+
+  /* ===== SECTIONS ===== */
+  section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 5rem 2rem;
+  }
+
+  .section-title {
+    font-size: 2.2rem;
+    font-weight: 900;
+    margin-bottom: 0.8rem;
+    display: inline-block;
+  }
+
+  .section-title::after {
+    content: '';
+    display: block;
+    width: 60px; height: 4px;
+    background: var(--blue);
+    margin-top: 0.5rem;
+    border-radius: 2px;
+  }
+
+  .section-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 2.5rem;
+    max-width: 650px;
+  }
+
+  /* ===== GLOSSARY TOOLTIP ===== */
+  .term {
+    position: relative;
+    border-bottom: 1px dashed var(--cyan);
+    color: var(--cyan);
+    cursor: help;
+    display: inline;
+  }
+
+  .term .tip {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a1a2e;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    font-size: 0.8rem;
+    color: var(--text);
+    width: 260px;
+    z-index: 50;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    line-height: 1.5;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  .term:hover .tip { display: block; }
+
+  /* ===== PHILOSOPHY ===== */
+  .philosophy-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin: 2.5rem 0;
+  }
+
+  .phil-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .phil-card:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(0,0,0,0.3); }
+
+  .phil-card .icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+  .phil-card h3 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+  .phil-card p { color: var(--muted); font-size: 0.9rem; }
+
+  .phil-card .highlight {
+    display: inline-block;
+    background: rgba(255,23,68,0.15);
+    color: var(--red);
+    padding: 0.3rem 0.8rem;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-top: 0.8rem;
+  }
+
+  /* ===== ARCHITECTURE ===== */
+  .arch-container {
+    display: flex;
+    gap: 1.5rem;
+    align-items: stretch;
+    margin: 2.5rem 0;
+  }
+
+  .arch-box {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .arch-box:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+  .arch-box.body { border-top: 3px solid var(--red); }
+  .arch-box.brain { border-top: 3px solid var(--blue); }
+
+  .arch-icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+
+  .arch-box h3 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .arch-box .role { color: var(--muted); font-size: 0.85rem; margin-bottom: 1.2rem; font-style: italic; }
+
+  .arch-box ul { list-style: none; padding: 0; }
+  .arch-box li { padding: 0.35rem 0; padding-left: 1.5rem; position: relative; font-size: 0.9rem; }
+  .arch-box.body li::before { content: '🛡️'; position: absolute; left: 0; }
+  .arch-box.brain li::before { content: '🧠'; position: absolute; left: 0; }
+
+  .arrow-between {
+    display: flex;
+    align-items: center;
+    font-size: 2rem;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  /* ===== FLOW STEPS ===== */
+  .flow-container { display: flex; flex-direction: column; gap: 0; margin: 2.5rem 0; }
+
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding: 1.2rem 0;
+    position: relative;
+  }
+
+  .flow-num {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 900;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+
+  .flow-step:nth-child(1) .flow-num { background: linear-gradient(135deg, #1a237e, #283593); }
+  .flow-step:nth-child(2) .flow-num { background: linear-gradient(135deg, #0d47a1, #1565c0); }
+  .flow-step:nth-child(3) .flow-num { background: linear-gradient(135deg, #006064, #00838f); }
+  .flow-step:nth-child(4) .flow-num { background: linear-gradient(135deg, #1b5e20, #2e7d32); }
+  .flow-step:nth-child(5) .flow-num { background: linear-gradient(135deg, #e65100, #ef6c00); }
+  .flow-step:nth-child(6) .flow-num { background: linear-gradient(135deg, #4a148c, #6a1b9a); }
+
+  .flow-content {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.3rem 1.8rem;
+    flex: 1;
+  }
+
+  .flow-content h4 { font-size: 1.1rem; margin-bottom: 0.3rem; }
+  .flow-content p { color: var(--muted); font-size: 0.88rem; }
+
+  .condition {
+    display: inline-block;
+    background: rgba(68,138,255,0.15);
+    color: var(--blue);
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    margin-top: 0.5rem;
+  }
+
+  /* ===== CHART ===== */
+  .chart-container {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin: 2.5rem 0;
+  }
+
+  .chart-svg { width: 100%; height: 400px; }
+
+  /* ===== CARD GRIDS ===== */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 2.5rem 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2.5rem 0; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin: 2.5rem 0; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.8rem;
+    transition: transform 0.3s;
+  }
+
+  .card:hover { transform: translateY(-3px); }
+  .card .icon { font-size: 2.5rem; margin-bottom: 0.8rem; text-align: center; display: block; }
+  .card h4 { font-size: 1.1rem; margin-bottom: 0.4rem; text-align: center; }
+  .card p { color: var(--muted); font-size: 0.85rem; text-align: center; }
+
+  .card .formula {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--cyan);
+    font-size: 0.85rem;
+    margin-top: 0.8rem;
+    background: rgba(24,255,255,0.08);
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    display: block;
+    text-align: center;
+  }
+
+  /* ===== SEQUENCE DIAGRAM ===== */
+  .sequence {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin: 2.5rem 0;
+  }
+
+  .seq-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .seq-row:last-child { border-bottom: none; }
+
+  .seq-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--card2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    border: 2px solid var(--border);
+  }
+
+  .seq-row.success .seq-num { border-color: var(--green); color: var(--green); }
+  .seq-row.danger .seq-num { border-color: var(--red); color: var(--red); }
+
+  .seq-icon { font-size: 1.3rem; flex-shrink: 0; }
+  .seq-text { flex: 1; font-size: 0.9rem; }
+  .seq-text .sub { color: var(--muted); font-size: 0.8rem; display: block; }
+
+  .seq-arrow {
+    color: var(--muted);
+    font-size: 1.2rem;
+    text-align: center;
+    padding: 0.2rem 0;
+  }
+
+  /* ===== DANGER BOX ===== */
+  .danger-box {
+    background: rgba(255,23,68,0.08);
+    border: 1px solid rgba(255,23,68,0.3);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+  }
+
+  .danger-box h4 { color: var(--red); margin-bottom: 0.5rem; }
+  .danger-box p { color: var(--muted); font-size: 0.9rem; }
+
+  /* ===== WARNING BOX ===== */
+  .warn-box {
+    background: rgba(255,145,0,0.08);
+    border: 1px solid rgba(255,145,0,0.3);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+  }
+
+  .warn-box h4 { color: var(--orange); margin-bottom: 0.5rem; }
+
+  /* ===== FILE TREE ===== */
+  .file-tree {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 2;
+    margin: 2rem 0;
+  }
+
+  .file-tree .folder { color: var(--blue); }
+  .file-tree .file { color: var(--muted); }
+  .file-tree .important { color: var(--yellow); }
+  .file-tree .comment { color: var(--muted); font-size: 0.75rem; }
+
+  /* ===== CODE BLOCK ===== */
+  .code-block {
+    background: #0d0d14;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    overflow-x: auto;
+    margin: 2rem 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: var(--muted);
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  .code-block .kw { color: var(--purple); }
+  .code-block .fn { color: var(--blue); }
+  .code-block .str { color: var(--green); }
+  .code-block .cmt { color: #4a4a5a; }
+  .code-block .num { color: var(--orange); }
+
+  /* ===== MISSING PIECE ===== */
+  .missing {
+    background: linear-gradient(135deg, rgba(255,23,68,0.08), rgba(255,145,0,0.08));
+    border: 2px dashed var(--orange);
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    margin: 2.5rem 0;
+  }
+
+  .missing .icon { font-size: 3.5rem; margin-bottom: 0.8rem; }
+  .missing h3 { font-size: 1.8rem; color: var(--orange); margin-bottom: 0.8rem; }
+
+  .missing-items {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 1.5rem;
+    text-align: left;
+  }
+
+  .missing-item {
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+
+  .missing-item h5 { color: var(--orange); margin-bottom: 0.3rem; font-size: 0.85rem; }
+  .missing-item p { color: var(--muted); font-size: 0.78rem; }
+
+  /* ===== STATUS ===== */
+  .status-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin: 2.5rem 0;
+  }
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .status-item { text-align: center; }
+  .status-item .label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+  .status-item .value { font-size: 1.6rem; font-weight: 900; margin-top: 0.2rem; }
+  .status-item .value.green { color: var(--green); }
+  .status-item .value.orange { color: var(--orange); }
+  .status-item .value.red { color: var(--red); }
+  .status-item .value.blue { color: var(--blue); }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 3rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ===== ANIMATIONS ===== */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: all 0.5s ease;
+  }
+
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* ===== TOC ===== */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin: 2rem 0;
+    columns: 2;
+    column-gap: 2rem;
+  }
+
+  .toc a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 0.4rem 0;
+    font-size: 0.9rem;
+    transition: color 0.2s;
+    break-inside: avoid;
+  }
+
+  .toc a:hover { color: var(--cyan); }
+  .toc a .num { color: var(--blue); font-weight: 700; margin-right: 0.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="logo">🦀 SwingClaw</span>
+  <a href="#philosophy">思想</a>
+  <a href="#architecture">設計</a>
+  <a href="#body">Body</a>
+  <a href="#entry-seq">エントリー手順</a>
+  <a href="#sl">損切り</a>
+  <a href="#rollback">緊急撤退</a>
+  <a href="#brain">Brain</a>
+  <a href="#entry-logic">買い条件</a>
+  <a href="#chart">チャート</a>
+  <a href="#llm">LLMフィルタ</a>
+  <a href="#exit">売り条件</a>
+  <a href="#safety">安全機構</a>
+  <a href="#files">ファイル構成</a>
+  <a href="#code">コード</a>
+  <a href="#missing">未完成</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="top">
+  <div class="hero-logo">🦀</div>
+  <h1>SwingClaw</h1>
+  <div class="version">v9.3 — Grand Master Final Edition</div>
+  <p class="tagline">Zero Trust & Statistical Strike<br>疑わしきは全て停止。統計的優位性だけを信じる。</p>
+
+  <div class="hero-specs">
+    <div class="hero-spec">
+      <div class="label">取引所</div>
+      <div class="val">Bitget</div>
+    </div>
+    <div class="hero-spec">
+      <div class="label">市場</div>
+      <div class="val">現物(Spot)</div>
+    </div>
+    <div class="hero-spec">
+      <div class="label">時間足</div>
+      <div class="val">4H / 1D</div>
+    </div>
+    <div class="hero-spec">
+      <div class="label">スタイル</div>
+      <div class="val">スイング</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">↓</div>
+</div>
+
+<!-- ===== 1. PHILOSOPHY ===== -->
+<section id="philosophy">
+  <h2 class="section-title fade-in">💀 設計思想：Dead or Alive</h2>
+  <p class="section-sub fade-in">中途半端な「たぶん大丈夫」を許さない。白（健全）か黒（停止）の2択しかない。</p>
+
+  <div class="philosophy-grid">
+    <div class="phil-card fade-in">
+      <div class="icon">⚪</div>
+      <h3>白 = 健全</h3>
+      <p>API応答正常、残高確認済み、注文が取引所に存在している。<strong>数学的に証明できる</strong>状態のみ「白」。</p>
+    </div>
+    <div class="phil-card fade-in">
+      <div class="icon">⚫</div>
+      <h3>黒 = 即停止</h3>
+      <p>タイムアウト、エラー、不整合 — 原因不明なら即 <span class="term">EMERGENCY_STOP<span class="tip">緊急停止。全ての自動取引を中断し、人間の介入を待つ状態。Botによる自動復旧は禁止。</span></span>。「様子を見る」は存在しない。</p>
+      <div class="highlight">自動復旧（リトライ）は禁止</div>
+    </div>
+    <div class="phil-card fade-in">
+      <div class="icon">🔧</div>
+      <h3>復旧は人間だけ</h3>
+      <p>Botが自分で復活するのは危険。<span class="term">recovery_wizard.py<span class="tip">復旧専用のCLIツール。人間が対話形式で状態を確認・修正し、安全にBotを再起動する。</span></span> を人間が実行して初めて再開。</p>
+    </div>
+    <div class="phil-card fade-in">
+      <div class="icon">🎯</div>
+      <h3>不確実(UNCERTAIN) = 黒</h3>
+      <p>注文を出したがレスポンスが来ない？それは「白」ではない。即座に黒として扱い、停止する。</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== 2. ARCHITECTURE ===== -->
+<section id="architecture">
+  <h2 class="section-title fade-in">🏗️ アーキテクチャ</h2>
+  <p class="section-sub fade-in">2つのエンジンが完全分離。「生き残る」と「勝つ」は別々の仕事。</p>
+
+  <div class="arch-container fade-in">
+    <div class="arch-box body">
+      <div class="arch-icon">🛡️</div>
+      <h3>The Body</h3>
+      <div class="role">Execution Engine v9.2 — 「死なないこと」が使命</div>
+      <ul>
+        <li>API通信 & エラーハンドリング</li>
+        <li>注文の<span class="term">正規化<span class="tip">取引所ごとに異なる最小数量・価格刻み幅に合わせて、注文値を整形すること。これをしないと注文が拒否される。</span></span></li>
+        <li>損切り注文の自動設置</li>
+        <li>緊急停止 (EMERGENCY_STOP)</li>
+        <li>ゴミ残高(<span class="term">Dust<span class="tip">売却後に残る、最小注文額に満たない微量の残高。放置すると処理不能になるため検知が必要。</span></span>)検知</li>
+        <li>緊急撤退 (Rollback)</li>
+      </ul>
+    </div>
+
+    <div class="arrow-between">⇄</div>
+
+    <div class="arch-box brain">
+      <div class="arch-icon">🧠</div>
+      <h3>The Brain</h3>
+      <div class="role">Strategy Engine v1.4.1 — 「勝つこと」が使命</div>
+      <ul>
+        <li><span class="term">BBスクイーズ<span class="tip">ボリンジャーバンドが収縮し、バンド幅が狭くなった状態。エネルギーが蓄積されており、次の大きな動きの前兆。</span></span> → エクスパンション検知</li>
+        <li><span class="term">CLV<span class="tip">Close Location Value。ローソク足の終値が高値-安値の範囲のどこに位置するかを0〜1で表す。1に近いほど買い圧力が強い。</span></span> (ローソク足形状) 分析</li>
+        <li>出来高 <span class="term">Z-Score<span class="tip">統計学の用語。「平均からどれだけ離れているか」を標準偏差の倍数で表す。1.5なら「平均より1.5σ高い＝上位6.7%」。</span></span> 統計判定</li>
+        <li>Extension Guard (過熱防止)</li>
+        <li><span class="term">LLM<span class="tip">Large Language Model（大規模言語モデル）。ChatGPTのようなAI。ニュース分析によるブラックスワンイベントの検知に使用。</span></span> Black Swan Filter</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== 3. BODY DETAIL ===== -->
+<section id="body">
+  <h2 class="section-title fade-in">🛡️ Body：実行エンジン詳細</h2>
+  <p class="section-sub fade-in">感情を持たず、APIとの通信、資金管理、緊急停止を担う。</p>
+
+  <!-- Latency Management -->
+  <h3 class="fade-in" style="font-size:1.4rem; margin-bottom:1rem;">⚡ レイテンシ & 現実管理</h3>
+  <p class="fade-in" style="color:var(--muted); margin-bottom:1.5rem;">APIの<span class="term">キャッシュ<span class="tip">一度取得したデータを一時保存して再利用すること。速度は上がるが、古いデータを使うリスクがある。</span></span>を過信せず、重要な場面では必ず最新情報を取得する。</p>
+
+  <div class="grid-3 fade-in">
+    <div class="card">
+      <span class="icon">🔄</span>
+      <h4>起動時</h4>
+      <p>市場情報を強制再読み込み</p>
+    </div>
+    <div class="card">
+      <span class="icon">🎯</span>
+      <h4>買い注文の直前</h4>
+      <p><span class="term">min_notional<span class="tip">取引所が定める最小注文金額。これ未満の注文は拒否される。通貨や取引所によって異なる。</span></span>が変わっている可能性がある</p>
+    </div>
+    <div class="card">
+      <span class="icon">📐</span>
+      <h4>損切り更新の直前</h4>
+      <p><span class="term">tick_size<span class="tip">価格の最小変動単位。例: tick_size=0.01なら、価格は0.01刻みでしか指定できない。</span></span>が変わっている可能性がある</p>
+    </div>
+    <div class="card">
+      <span class="icon">🚨</span>
+      <h4>緊急撤退の直前</h4>
+      <p>最新の板情報で安全確認</p>
+    </div>
+    <div class="card">
+      <span class="icon">🔧</span>
+      <h4>復旧直後</h4>
+      <p>停止中に情報が変わっている可能性</p>
+    </div>
+    <div class="card">
+      <span class="icon">⏰</span>
+      <h4>足確定チェック</h4>
+      <p>4H足で残り5分未満 → UNSAFE<br>日足で残り30分未満 → UNSAFE</p>
+    </div>
+  </div>
+
+  <!-- Gatekeeper -->
+  <h3 class="fade-in" style="font-size:1.4rem; margin: 2.5rem 0 1rem;">🚪 Gatekeeper（注文の正規化）</h3>
+  <p class="fade-in" style="color:var(--muted); margin-bottom:1.5rem;">生の値でAPIを叩くのは厳禁。全ての注文は以下のフィルタを通過させる。</p>
+
+  <div class="grid-3 fade-in">
+    <div class="card" style="border-top: 2px solid var(--blue);">
+      <span class="icon">📏</span>
+      <h4>数量の正規化</h4>
+      <div class="formula">amount_to_precision()</div>
+      <p style="margin-top:0.5rem;">取引所の最小単位に合わせて数量を整形</p>
+    </div>
+    <div class="card" style="border-top: 2px solid var(--green);">
+      <span class="icon">💰</span>
+      <h4>価格の正規化</h4>
+      <div class="formula">price_to_precision()</div>
+      <p style="margin-top:0.5rem;">価格の刻み幅に合わせて価格を整形</p>
+    </div>
+    <div class="card" style="border-top: 2px solid var(--orange);">
+      <span class="icon">🛡️</span>
+      <h4>コストバッファ</h4>
+      <div class="formula">amount × price ≥ min_cost × 1.05</div>
+      <p style="margin-top:0.5rem;">最小金額の5%バッファ未満なら注文を破棄</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== 4. ATOMIC ENTRY SEQUENCE ===== -->
+<section id="entry-seq">
+  <h2 class="section-title fade-in">⚛️ エントリー手順（不可分操作）</h2>
+  <p class="section-sub fade-in">「買ったけど損切り設定を忘れた」を絶対に起こさない。5ステップを一連の操作として実行。</p>
+
+  <div class="sequence fade-in">
+    <div class="seq-row success">
+      <div class="seq-num">1</div>
+      <div class="seq-icon">🛒</div>
+      <div class="seq-text">
+        <strong>成行買い</strong>
+        <span class="sub">正規化済みの数量で<span class="term">成行注文<span class="tip">現在の市場価格で即座に約定する注文方式。確実に買えるが、価格が少しずれる（スリッページ）可能性がある。</span></span>を発注</span>
+      </div>
+    </div>
+    <div class="seq-arrow">↓</div>
+    <div class="seq-row success">
+      <div class="seq-num">2</div>
+      <div class="seq-icon">✅</div>
+      <div class="seq-text">
+        <strong>約定確認</strong>
+        <span class="sub">fetch_order で実際に何枚買えたかを確認。0枚なら即撤退</span>
+      </div>
+    </div>
+    <div class="seq-arrow">↓</div>
+    <div class="seq-row success">
+      <div class="seq-num">3</div>
+      <div class="seq-icon">🔢</div>
+      <div class="seq-text">
+        <strong>数量同期</strong>
+        <span class="sub">「注文した量」ではなく「実際に買えた量」でSL数量を再計算</span>
+      </div>
+    </div>
+    <div class="seq-arrow">↓</div>
+    <div class="seq-row success">
+      <div class="seq-num">4</div>
+      <div class="seq-icon">🛡️</div>
+      <div class="seq-text">
+        <strong>損切り設置</strong>
+        <span class="sub">直ちに<span class="term">トリガー注文<span class="tip">指定した価格に達した時に自動発動する注文。損切り（ストップロス）に使う。価格監視は取引所側で行われる。</span></span>（損切り）を発注</span>
+      </div>
+    </div>
+    <div class="seq-arrow">↓</div>
+    <div class="seq-row danger">
+      <div class="seq-num">5</div>
+      <div class="seq-icon">👁️</div>
+      <div class="seq-text">
+        <strong>可視性チェック</strong>
+        <span class="sub">損切り注文が取引所APIから「見えるか」を確認。見えなければ即Rollback（緊急撤退）</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="danger-box fade-in">
+    <h4>⚠️ なぜ「可視性チェック」が必要？</h4>
+    <p>注文APIが「成功」を返しても、取引所内部で処理が遅延し、損切りが実際には設置されていないことがある。「見えない損切り」= 損切りが無いのと同じ。</p>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== 5. SL PROTOCOL ===== -->
+<section id="sl">
+  <h2 class="section-title fade-in">🎯 損切り（SL）プロトコル</h2>
+  <p class="section-sub fade-in">損切りは必ず成行で実行。指値による損切りは禁止。</p>
+
+  <div class="grid-2 fade-in">
+    <div class="card" style="border-top: 2px solid var(--green);">
+      <span class="icon">✅</span>
+      <h4>許可：成行SL</h4>
+      <p>トリガー価格到達 → 成行で即売却。<br>多少のスリッページはあるが、<strong>確実に約定する</strong>。</p>
+      <div class="formula">trigger: market_price<br>execution: Market</div>
+    </div>
+    <div class="card" style="border-top: 2px solid var(--red);">
+      <span class="icon">🚫</span>
+      <h4>禁止：浅い指値SL</h4>
+      <p>指値だと価格急落時に<strong>約定せず突き抜ける</strong>。<br>「損切りを置いたのに止まらない」最悪の事態。</p>
+      <div class="formula" style="color:var(--red); background:rgba(255,23,68,0.08);">❌ 浅い指値SL = 約定しないリスク</div>
+    </div>
+  </div>
+
+  <div class="warn-box fade-in">
+    <h4>💡 Deep Limitという代替手段</h4>
+    <p style="color:var(--muted); font-size:0.9rem;">成行の代わりに「現在価格-5%」のような深い指値も許容。実質的に成行と同じだが、最悪でも-5%で止まる安全弁として機能する。</p>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== 6. ROLLBACK ===== -->
+<section id="rollback">
+  <h2 class="section-title fade-in">🔥 緊急撤退（Rollback）</h2>
+  <p class="section-sub fade-in">エントリー失敗やSL設置失敗時、パニックにならず安全に撤退する手順。</p>
+
+  <div class="sequence fade-in">
+    <div class="seq-row">
+      <div class="seq-num">1</div>
+      <div class="seq-icon">📊</div>
+      <div class="seq-text">
+        <strong><span class="term">板情報<span class="tip">現在の売り注文と買い注文の一覧。最良買気配（Bid）= 今すぐ売れる最高値。板が薄い = 大量に売ると価格が大きく下がる。</span></span>チェック</strong>
+        <span class="sub">最良買気配(Bid)を確認。保有量に対して板が極端に薄くないか？</span>
+      </div>
+    </div>
+    <div class="seq-arrow">↓</div>
+    <div class="seq-row">
+      <div class="seq-num">2</div>
+      <div class="seq-icon">⚖️</div>
+      <div class="seq-text">
+        <strong>安全判定</strong>
+        <span class="sub">板が薄すぎる場合 → 成行売りせず EMERGENCY_STOP（安値叩き売り防止）</span>
+      </div>
+    </div>
+    <div class="seq-arrow">↓</div>
+    <div class="seq-row success">
+      <div class="seq-num">3</div>
+      <div class="seq-icon">💸</div>
+      <div class="seq-text">
+        <strong>全量成行売り</strong>
+        <span class="sub">板が十分であれば全量を成行で売却</span>
+      </div>
+    </div>
+    <div class="seq-arrow">↓</div>
+    <div class="seq-row danger">
+      <div class="seq-num">4</div>
+      <div class="seq-icon">🧹</div>
+      <div class="seq-text">
+        <strong>Dustチェック（最重要）</strong>
+        <span class="sub">min_notional 未満の端数が残っていたら → EMERGENCY_STOP。「売れないゴミ」を人間が処理するまで再稼働禁止。</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="danger-box fade-in">
+    <h4>🧹 なぜDustがそんなに危険？</h4>
+    <p>例: 0.0003 BTC（数百円分）が残ったとする。最小注文額を下回るため売れない。これを無視してBotを再起動すると、残高計算がズレて次の注文量が狂う。小さなゴミが連鎖的な問題を引き起こす。</p>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== 7. BRAIN OVERVIEW ===== -->
+<section id="brain">
+  <h2 class="section-title fade-in">🧠 Brain：戦略エンジン概要</h2>
+  <p class="section-sub fade-in">Statistical Strike v1.4.1 —<br><span class="term">ボリンジャーバンド<span class="tip">価格の移動平均線に標準偏差のバンドを加えたテクニカル指標。バンドが狭まる(スクイーズ)と大きな動きの前兆。</span></span>のスクイーズからの爆発を狙うトレンドフォロー戦略。</p>
+
+  <div class="grid-2 fade-in">
+    <div class="card" style="border-left: 3px solid var(--blue);">
+      <span class="icon">🔍</span>
+      <h4>何を見ているか</h4>
+      <p style="text-align:left; padding: 0 0.5rem;">
+        相場がしばらく静か（レンジ）→ 突然動き出す。<br><br>
+        この「溜めて → 爆発」の瞬間を、4つの統計指標で数値的に捉える。人間の直感を数式にしたもの。
+      </p>
+    </div>
+    <div class="card" style="border-left: 3px solid var(--green);">
+      <span class="icon">🎲</span>
+      <h4>ダマシの排除</h4>
+      <p style="text-align:left; padding: 0 0.5rem;">
+        価格だけ見ると「ブレイクした！」と思っても、出来高が伴わない動きはダマシ（偽のブレイク）。<br><br>
+        CLV + 出来高Z-Scoreで「本物の動き」だけをフィルタリング。
+      </p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== 8. ENTRY LOGIC ===== -->
+<section id="entry-logic">
+  <h2 class="section-title fade-in">🎯 エントリー条件：いつ買うか？</h2>
+  <p class="section-sub fade-in">5つの条件が<strong>すべて同時に</strong>揃った時だけ買う。1つでも欠けたら見送り。</p>
+
+  <div class="flow-container">
+    <div class="flow-step fade-in">
+      <div class="flow-num">1</div>
+      <div class="flow-content">
+        <h4>📈 ブレイクアウト</h4>
+        <p>価格がボリンジャーバンドの上限を突き抜けた。「レンジの天井を破った」瞬間。</p>
+        <span class="condition">Close > Upper Band</span>
+      </div>
+    </div>
+
+    <div class="flow-step fade-in">
+      <div class="flow-num">2</div>
+      <div class="flow-content">
+        <h4>💥 スクイーズ → エクスパンション</h4>
+        <p>バンド幅が<strong>縮まっていた</strong>のが、今<strong>広がり始めた</strong>。エネルギーが溜まって爆発した瞬間。<br>前の足はバンド幅が平均以下（溜め）、今の足は平均の1.1倍以上（爆発）。</p>
+        <span class="condition">Width > SMA(Width, 20) × 1.1 && Prev_Width < Prev_SMA</span>
+      </div>
+    </div>
+
+    <div class="flow-step fade-in">
+      <div class="flow-num">3</div>
+      <div class="flow-content">
+        <h4>💪 ソリッドクローズ（CLV）</h4>
+        <p>ローソク足が<strong>高値圏で引けている</strong>。上ヒゲ（一度上がったけど押し戻された形）ではない。買い手が最後まで支配している証拠。</p>
+        <span class="condition">CLV > 0.75（上位25%で終了）</span>
+      </div>
+    </div>
+
+    <div class="flow-step fade-in">
+      <div class="flow-num">4</div>
+      <div class="flow-content">
+        <h4>🔊 ボリュームサージ</h4>
+        <p>出来高が統計的に異常な水準。本物のブレイクには必ず大きな出来高がつく。出来高なしのブレイクは<span class="term">ダマシ<span class="tip">偽のブレイクアウト。価格は一時的に突破するが、出来高や勢いが伴わず、すぐに元の範囲に戻る動き。</span></span>の可能性大。</p>
+        <span class="condition">Volume Z-Score > 1.5（上位6.7%の出来高）</span>
+      </div>
+    </div>
+
+    <div class="flow-step fade-in">
+      <div class="flow-num">5</div>
+      <div class="flow-content">
+        <h4>🛑 Extension Guard（過熱防止）</h4>
+        <p>すでに飛びすぎていないか？上バンドから3%以上乖離、または<span class="term">ATR<span class="tip">Average True Range（真の値幅の平均）。過去14期間の値動きの大きさの平均。ボラティリティ（価格変動の激しさ）の指標。</span></span>の3倍以上乖離していたら「高値掴み」のリスクあり → 見送り。</p>
+        <span class="condition">Close < Upper × 1.03 && Close < Middle + ATR × 3.0</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== 9. CHART ===== -->
+<section id="chart">
+  <h2 class="section-title fade-in">📊 チャートで見るエントリー</h2>
+  <p class="section-sub fade-in">「溜めて → 爆発」の瞬間を視覚的に。</p>
+
+  <div class="chart-container fade-in">
+    <svg class="chart-svg" viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg">
+      <!-- Grid -->
+      <line x1="50" y1="50" x2="50" y2="350" stroke="#1e1e2e" stroke-width="1"/>
+      <line x1="50" y1="350" x2="950" y2="350" stroke="#1e1e2e" stroke-width="1"/>
+      <line x1="50" y1="200" x2="950" y2="200" stroke="#1e1e2e" stroke-width="0.5" stroke-dasharray="4"/>
+      <line x1="50" y1="100" x2="950" y2="100" stroke="#1e1e2e" stroke-width="0.5" stroke-dasharray="4"/>
+      <line x1="50" y1="300" x2="950" y2="300" stroke="#1e1e2e" stroke-width="0.5" stroke-dasharray="4"/>
+
+      <!-- BB Upper -->
+      <path d="M100,150 L200,160 L300,170 L400,185 L450,190 L500,192 L550,190 L600,188 L650,120 L700,90 L750,80 L800,85 L850,95" fill="none" stroke="#448aff" stroke-width="1.5" stroke-dasharray="6"/>
+      <!-- BB Middle -->
+      <path d="M100,200 L200,205 L300,210 L400,205 L450,203 L500,205 L550,207 L600,205 L650,180 L700,160 L750,150 L800,155 L850,160" fill="none" stroke="#448aff" stroke-width="1" opacity="0.5"/>
+      <!-- BB Lower -->
+      <path d="M100,250 L200,250 L300,250 L400,225 L450,215 L500,218 L550,224 L600,222 L650,240 L700,230 L750,220 L800,225 L850,225" fill="none" stroke="#448aff" stroke-width="1.5" stroke-dasharray="6"/>
+
+      <!-- BB fill -->
+      <path d="M100,150 L200,160 L300,170 L400,185 L450,190 L500,192 L550,190 L600,188 L650,120 L700,90 L750,80 L800,85 L850,95 L850,225 L800,225 L750,220 L700,230 L650,240 L600,222 L550,224 L500,218 L450,215 L400,225 L300,250 L200,250 L100,250 Z" fill="rgba(68,138,255,0.05)"/>
+
+      <!-- Squeeze zone -->
+      <rect x="350" y="45" width="250" height="310" fill="rgba(255,145,0,0.04)" rx="8"/>
+      <text x="475" y="68" fill="#ff9100" font-size="11" font-family="Inter,Noto Sans JP" text-anchor="middle" font-weight="700">🔒 スクイーズ（溜め）</text>
+
+      <!-- Expansion zone -->
+      <rect x="600" y="45" width="270" height="310" fill="rgba(0,230,118,0.04)" rx="8"/>
+      <text x="735" y="68" fill="#00e676" font-size="11" font-family="Inter,Noto Sans JP" text-anchor="middle" font-weight="700">💥 エクスパンション（爆発）</text>
+
+      <!-- Candles: Sideways -->
+      <line x1="120" y1="185" x2="120" y2="225" stroke="#6b6b80" stroke-width="1"/><rect x="115" y="195" width="10" height="20" fill="#ff1744" rx="1"/>
+      <line x1="160" y1="190" x2="160" y2="220" stroke="#6b6b80" stroke-width="1"/><rect x="155" y="198" width="10" height="15" fill="#00e676" rx="1"/>
+      <line x1="200" y1="195" x2="200" y2="225" stroke="#6b6b80" stroke-width="1"/><rect x="195" y="200" width="10" height="16" fill="#ff1744" rx="1"/>
+      <line x1="240" y1="192" x2="240" y2="222" stroke="#6b6b80" stroke-width="1"/><rect x="235" y="197" width="10" height="18" fill="#00e676" rx="1"/>
+      <line x1="280" y1="198" x2="280" y2="220" stroke="#6b6b80" stroke-width="1"/><rect x="275" y="202" width="10" height="12" fill="#ff1744" rx="1"/>
+      <line x1="320" y1="196" x2="320" y2="218" stroke="#6b6b80" stroke-width="1"/><rect x="315" y="200" width="10" height="12" fill="#00e676" rx="1"/>
+
+      <!-- Tight squeeze -->
+      <line x1="380" y1="197" x2="380" y2="213" stroke="#6b6b80" stroke-width="1"/><rect x="375" y="200" width="10" height="8" fill="#ff1744" rx="1"/>
+      <line x1="420" y1="199" x2="420" y2="211" stroke="#6b6b80" stroke-width="1"/><rect x="415" y="201" width="10" height="7" fill="#00e676" rx="1"/>
+      <line x1="460" y1="200" x2="460" y2="210" stroke="#6b6b80" stroke-width="1"/><rect x="455" y="202" width="10" height="5" fill="#ff1744" rx="1"/>
+      <line x1="500" y1="201" x2="500" y2="209" stroke="#6b6b80" stroke-width="1"/><rect x="495" y="203" width="10" height="4" fill="#00e676" rx="1"/>
+      <line x1="540" y1="200" x2="540" y2="210" stroke="#6b6b80" stroke-width="1"/><rect x="535" y="202" width="10" height="5" fill="#00e676" rx="1"/>
+      <line x1="580" y1="199" x2="580" y2="210" stroke="#6b6b80" stroke-width="1"/><rect x="575" y="201" width="10" height="6" fill="#ff1744" rx="1"/>
+
+      <!-- BREAKOUT -->
+      <line x1="640" y1="170" x2="640" y2="205" stroke="#6b6b80" stroke-width="1"/><rect x="633" y="175" width="14" height="22" fill="#00e676" rx="1" stroke="#00e676" stroke-width="1"/>
+      <line x1="690" y1="130" x2="690" y2="178" stroke="#6b6b80" stroke-width="1"/><rect x="683" y="135" width="14" height="35" fill="#00e676" rx="1" stroke="#00e676" stroke-width="1"/>
+      <line x1="740" y1="110" x2="740" y2="145" stroke="#6b6b80" stroke-width="1"/><rect x="733" y="115" width="14" height="22" fill="#00e676" rx="1" stroke="#00e676" stroke-width="1"/>
+      <line x1="790" y1="105" x2="790" y2="140" stroke="#6b6b80" stroke-width="1"/><rect x="783" y="112" width="14" height="18" fill="#00e676" rx="1" stroke="#00e676" stroke-width="1"/>
+
+      <!-- Entry arrow -->
+      <line x1="640" y1="140" x2="640" y2="108" stroke="#ffd600" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <text x="640" y="100" fill="#ffd600" font-size="13" font-family="Inter,Noto Sans JP" text-anchor="middle" font-weight="700">🎯 ここで買う</text>
+
+      <!-- Volume bars - low -->
+      <rect x="370" y="335" width="8" height="15" fill="rgba(107,107,128,0.4)" rx="1"/>
+      <rect x="410" y="338" width="8" height="12" fill="rgba(107,107,128,0.4)" rx="1"/>
+      <rect x="450" y="340" width="8" height="10" fill="rgba(107,107,128,0.4)" rx="1"/>
+      <rect x="490" y="342" width="8" height="8" fill="rgba(107,107,128,0.4)" rx="1"/>
+      <rect x="530" y="341" width="8" height="9" fill="rgba(107,107,128,0.4)" rx="1"/>
+      <rect x="570" y="340" width="8" height="10" fill="rgba(107,107,128,0.4)" rx="1"/>
+
+      <!-- Volume bars - high -->
+      <rect x="630" y="310" width="12" height="40" fill="rgba(0,230,118,0.6)" rx="1"/>
+      <rect x="680" y="295" width="12" height="55" fill="rgba(0,230,118,0.7)" rx="1"/>
+      <rect x="730" y="305" width="12" height="45" fill="rgba(0,230,118,0.6)" rx="1"/>
+      <rect x="780" y="315" width="12" height="35" fill="rgba(0,230,118,0.5)" rx="1"/>
+
+      <text x="475" y="378" fill="#6b6b80" font-size="10" font-family="Inter,Noto Sans JP" text-anchor="middle">📉 出来高少ない</text>
+      <text x="700" y="378" fill="#00e676" font-size="10" font-family="Inter,Noto Sans JP" text-anchor="middle">📊 出来高急増（Z > 1.5）</text>
+
+      <!-- Labels -->
+      <text x="55" y="155" fill="#448aff" font-size="9" font-family="JetBrains Mono" opacity="0.7">Upper</text>
+      <text x="55" y="207" fill="#448aff" font-size="9" font-family="JetBrains Mono" opacity="0.5">Middle</text>
+      <text x="55" y="255" fill="#448aff" font-size="9" font-family="JetBrains Mono" opacity="0.7">Lower</text>
+
+      <defs>
+        <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+          <polygon points="0 0, 10 3.5, 0 7" fill="#ffd600"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== 10. LLM FILTER ===== -->
+<section id="llm">
+  <h2 class="section-title fade-in">🤖 LLM Black Swan フィルタ</h2>
+  <p class="section-sub fade-in">異常な値動きの裏にあるニュースをAIがチェック。ファンダメンタルズ要因があればVETO（拒否）。</p>
+
+  <div class="grid-2 fade-in">
+    <div class="card" style="border-left: 3px solid var(--orange);">
+      <span class="icon">📡</span>
+      <h4>発動条件</h4>
+      <p style="text-align: left; padding: 0 0.5rem;">
+        <span class="term">ATR Ratio<span class="tip">現在のATRを過去100期間のATR平均で割った値。通常は1.0前後。2.5以上は「普段の2.5倍の値動き」= 何かが起きている。</span></span> ≥ 2.5 の時<strong>だけ</strong>発動。<br><br>
+        つまり「普段の2.5倍以上の値動き」が発生した時のみ。通常時は何もしない。
+      </p>
+    </div>
+    <div class="card" style="border-left: 3px solid var(--red);">
+      <span class="icon">🚫</span>
+      <h4>VETO（拒否）する時</h4>
+      <p style="text-align: left; padding: 0 0.5rem;">
+        LLMがニュースを分析し、以下のようなファンダ要因が見つかった場合：<br><br>
+        • プロジェクトへの提訴 / 規制<br>
+        • ハッキング / エクスプロイト被害<br>
+        • チーム崩壊 / ラグプル疑惑<br><br>
+        → エントリーシグナルを<strong>拒否</strong>
+      </p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== 11. EXIT LOGIC ===== -->
+<section id="exit">
+  <h2 class="section-title fade-in">🚪 エグジット：いつ売るか？</h2>
+  <p class="section-sub fade-in">Ratchet Hybrid Trail — 利確ラインは上がるだけ。絶対に下がらない。</p>
+
+  <div class="grid-2 fade-in">
+    <div class="card">
+      <span class="icon">📐</span>
+      <h4><span class="term">Chandelier Exit<span class="tip">直近の最高値からATR（平均変動幅）の倍数を引いた値をストップロスとする手法。トレンドに追従する動的なストップ。</span></span></h4>
+      <p>直近高値からATR×倍率分下に損切りラインを設置。トレンドが進むほど損切りも上がる。</p>
+      <div class="formula">Highest_High - ATR × 2.0</div>
+    </div>
+    <div class="card">
+      <span class="icon">〰️</span>
+      <h4>BB Middle Band</h4>
+      <p>ボリンジャーバンドの中央線（20期間移動平均）。トレンドの「背骨」。これを割ったらトレンド終了。</p>
+      <div class="formula">SMA(Close, 20)</div>
+    </div>
+    <div class="card">
+      <span class="icon">⚡</span>
+      <h4>Hybrid = 2つの最大値</h4>
+      <p>ChandelierとBB Middleの<strong>高い方</strong>を採用。どちらかが「危険」と言えば撤退。</p>
+      <div class="formula">New_SL = MAX(Chandelier, BB_Middle)</div>
+    </div>
+    <div class="card">
+      <span class="icon">🔒</span>
+      <h4>Ratchet Lock（ラチェット）</h4>
+      <p>一度上がった損切りラインは<strong>絶対に下げない</strong>。利益を確実にロック。逆行してもSLは維持。</p>
+      <div class="formula">Final_SL = MAX(New_SL, Previous_SL)</div>
+    </div>
+  </div>
+
+  <div class="chart-container fade-in" style="margin-top: 2rem;">
+    <svg viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:250px;">
+      <!-- Price line going up then down -->
+      <path d="M50,200 L120,180 L200,150 L280,120 L350,90 L420,70 L480,60 L540,80 L600,100 L660,130 L720,160" fill="none" stroke="var(--text)" stroke-width="2"/>
+
+      <!-- Ratchet SL line (only goes up, then flat) -->
+      <path d="M50,230 L120,220 L200,200 L280,175 L350,150 L420,130 L480,120 L540,120 L600,120 L660,120 L720,120" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-dasharray="6"/>
+
+      <!-- Fill between -->
+      <path d="M50,200 L120,180 L200,150 L280,120 L350,90 L420,70 L480,60 L540,80 L600,100 L660,130 L720,160 L720,120 L660,120 L600,120 L540,120 L480,120 L420,130 L350,150 L280,175 L200,200 L120,220 L50,230 Z" fill="rgba(0,230,118,0.08)"/>
+
+      <!-- Cross point -->
+      <circle cx="710" cy="145" r="6" fill="var(--red)" opacity="0.8"/>
+      <text x="720" y="140" fill="var(--red)" font-size="11" font-family="Inter,Noto Sans JP" font-weight="700">× 売却！</text>
+
+      <!-- Labels -->
+      <text x="420" y="50" fill="var(--muted)" font-size="10" font-family="Inter,Noto Sans JP" text-anchor="middle">📈 価格</text>
+      <text x="540" y="112" fill="var(--green)" font-size="10" font-family="Inter,Noto Sans JP" text-anchor="middle">🔒 損切りライン（下がらない）</text>
+
+      <text x="200" y="30" fill="var(--muted)" font-size="9" font-family="Inter,Noto Sans JP" text-anchor="middle" opacity="0.6">↑ 価格上昇中はSLも上がる</text>
+      <text x="600" y="30" fill="var(--muted)" font-size="9" font-family="Inter,Noto Sans JP" text-anchor="middle" opacity="0.6">↓ 価格下落してもSLは維持</text>
+    </svg>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== 12. SAFETY ===== -->
+<section id="safety">
+  <h2 class="section-title fade-in">🛡️ 安全機構まとめ</h2>
+  <p class="section-sub fade-in">「死なないこと」が最優先。不確実 = 即停止。</p>
+
+  <div class="grid-3">
+    <div class="card fade-in">
+      <span class="icon">☠️</span>
+      <h4>Dead or Alive</h4>
+      <p>曖昧な状態は存在しない。<br>白か黒の2択。</p>
+    </div>
+    <div class="card fade-in">
+      <span class="icon">🚨</span>
+      <h4>Emergency Stop</h4>
+      <p>API異常・タイムアウト →<br>即座に全停止。</p>
+    </div>
+    <div class="card fade-in">
+      <span class="icon">🔧</span>
+      <h4>Recovery Wizard</h4>
+      <p>復旧は人間がCLIで手動実行。<br>Bot任せにしない。</p>
+    </div>
+    <div class="card fade-in">
+      <span class="icon">⏰</span>
+      <h4>Time Alignment</h4>
+      <p>足確定直前はUNSAFE。<br>4Hで残り5分未満 → 禁止。</p>
+    </div>
+    <div class="card fade-in">
+      <span class="icon">🧹</span>
+      <h4>Dust Detection</h4>
+      <p>売れない端数が残ったら停止。<br>ゴミを放置しない。</p>
+    </div>
+    <div class="card fade-in">
+      <span class="icon">🤖</span>
+      <h4>LLM Black Swan</h4>
+      <p>ATR異常時にニュース確認。<br>ハッキング等 → VETO。</p>
+    </div>
+    <div class="card fade-in">
+      <span class="icon">🚪</span>
+      <h4>Gatekeeper</h4>
+      <p>全注文を正規化。<br>生の値でのAPI呼び出し禁止。</p>
+    </div>
+    <div class="card fade-in">
+      <span class="icon">👁️</span>
+      <h4>SL可視性チェック</h4>
+      <p>損切り注文がAPIから見えるか確認。<br>見えなければ即撤退。</p>
+    </div>
+    <div class="card fade-in">
+      <span class="icon">📊</span>
+      <h4>板厚チェック</h4>
+      <p>緊急売却前に板の厚さを確認。<br>薄すぎれば売らず停止。</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== 13. FILE STRUCTURE ===== -->
+<section id="files">
+  <h2 class="section-title fade-in">📁 ファイル構成</h2>
+  <p class="section-sub fade-in">シンプルな構造。設定・状態・ツール・実装を分離。</p>
+
+  <div class="file-tree fade-in">
+    <span class="folder">crypto_swing/</span><br>
+    ├── <span class="file">config.yaml</span> <span class="comment">← 設定（APIキー、通貨別の閾値）</span><br>
+    ├── <span class="important">state.json</span> <span class="comment">← 状態管理（⚠️ 手動編集 厳禁）</span><br>
+    ├── <span class="folder">tools/</span><br>
+    │ &nbsp; └── <span class="important">recovery_wizard.py</span> <span class="comment">← 【必須】復旧CLIツール</span><br>
+    └── <span class="folder">skills/</span><br>
+    &nbsp;&nbsp;&nbsp; ├── <span class="folder">trade_executor/</span> <span class="comment">← Body (Execution Engine v9.2)</span><br>
+    &nbsp;&nbsp;&nbsp; └── <span class="folder">strategy_manager/</span> <span class="comment">← Brain (Strategy Engine v1.4.1)</span><br>
+  </div>
+
+  <div class="grid-2 fade-in">
+    <div class="danger-box">
+      <h4>⚠️ state.json は手動編集禁止</h4>
+      <p>Botのポジション状態・SL位置・ステータスを管理するファイル。直接編集すると不整合が発生し、Botが暴走する可能性がある。変更は必ず recovery_wizard.py 経由で。</p>
+    </div>
+    <div class="card" style="border-top: 2px solid var(--green);">
+      <span class="icon">🔧</span>
+      <h4>Recovery Wizard</h4>
+      <p style="text-align:left; padding: 0 0.5rem;">
+        <strong>Status Sync:</strong> API上の残高・注文と state.json の不整合を可視化<br>
+        <strong>Dust Sweeper:</strong> 残留端数をBGBコンバートまたは成行全決済<br>
+        <strong>Safe Reset:</strong> 対話形式で状態をIDLEに戻す
+      </p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== 14. CODE ===== -->
+<section id="code">
+  <h2 class="section-title fade-in">💻 戦略コード（参考実装）</h2>
+  <p class="section-sub fade-in">statistical_strike.py — 列名依存排除、NaN安全対策、却下理由ロギングを含む最終版。</p>
+
+  <div class="code-block fade-in">
+<span class="kw">class</span> <span class="fn">StatisticalStrikeStrategy</span>:<br>
+&nbsp;&nbsp;<span class="cmt"># SwingClaw Strategy v1.4.1: "Statistical Strike (Hardened)"</span><br>
+<br>
+&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">analyze</span>(self, df):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt"># 1. ボリンジャーバンド計算 (20期間, 2σ)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;bb = ta.bbands(df[<span class="str">'close'</span>], length=<span class="num">20</span>, std=<span class="num">2</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;df[<span class="str">'width'</span>] = (upper - lower) / middle<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt"># 2. 出来高Z-Score (std=0 → NaN → 0に置換)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;vol_z = ((volume - mean) / std.replace(<span class="num">0</span>, NaN)).fillna(<span class="num">0</span>)<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt"># 3. CLV (ローソク足位置: 0=安値, 1=高値)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;clv = (close - low) / (high - low)<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt"># 4. 5条件すべてAND</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;c1 = close &gt; upper &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt"># ブレイクアウト</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;c2 = width &gt; sma*<span class="num">1.1</span> &amp; prev &lt; sma <span class="cmt"># スクイーズ→拡大</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;c3 = clv &gt; <span class="num">0.75</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt"># ソリッドクローズ</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;c4 = vol_z &gt; <span class="num">1.5</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt"># 出来高サージ</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;c5 = <span class="kw">not</span> over_extended &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt"># 過熱防止</span><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;signal = c1 <span class="kw">and</span> c2 <span class="kw">and</span> c3 <span class="kw">and</span> c4 <span class="kw">and</span> c5<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt"># 却下理由をすべてログに記録</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> c1: reasons.append(<span class="str">"NO_BREAKOUT"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> c2: reasons.append(<span class="str">"NO_EXPANSION"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> c3: reasons.append(<span class="str">f"WEAK_CLOSE(CLV={clv:.2f})"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> c4: reasons.append(<span class="str">f"LOW_VOLUME(Z={z:.2f})"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> c5: reasons.append(<span class="str">"OVER_EXTENDED"</span>)<br>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== 15. MISSING ===== -->
+<section id="missing">
+  <h2 class="section-title fade-in">⚠️ 未完成パーツ</h2>
+
+  <div class="missing fade-in">
+    <div class="icon">🏗️</div>
+    <h3>Money Management Engine — まだ存在しない</h3>
+    <p style="color: var(--muted); max-width: 600px; margin: 0 auto;">BrainとBodyは設計済み。だが「いくら賭けるか」が決まっていない。<br>トレードで<strong>最も重要な部分</strong>が丸ごと欠落している。</p>
+
+    <div class="missing-items">
+      <div class="missing-item">
+        <h5>📐 ポジションサイジング</h5>
+        <p>1回のトレードに資金の何%を使うか？ATRベース？固定%？</p>
+      </div>
+      <div class="missing-item">
+        <h5>🚧 サーキットブレーカー</h5>
+        <p>日次/週次の損失上限。連敗時の自動縮小ルール。</p>
+      </div>
+      <div class="missing-item">
+        <h5>📊 最大同時ポジション</h5>
+        <p>同時に何銘柄持てるか？相関リスクの管理。</p>
+      </div>
+      <div class="missing-item">
+        <h5>📈 トレンドフィルター</h5>
+        <p>上位足のトレンド確認。下降相場でのロング防止。</p>
+      </div>
+      <div class="missing-item">
+        <h5>🤖 LLM障害時フォールバック</h5>
+        <p>LLMが落ちた時のBlack Swan Filterの代替手段。</p>
+      </div>
+      <div class="missing-item">
+        <h5>⏱️ Rate Limit具体値</h5>
+        <p>Bitget APIの呼び出し間隔。過剰リクエスト防止。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== STATUS ===== -->
+<section>
+  <div class="status-section fade-in">
+    <h3 style="text-align: center; margin-bottom: 1rem; font-size: 1.5rem;">🦀 SwingClaw ステータス</h3>
+    <div class="status-grid">
+      <div class="status-item">
+        <div class="label">Body (実行)</div>
+        <div class="value green">✓ 設計済み</div>
+      </div>
+      <div class="status-item">
+        <div class="label">Brain (戦略)</div>
+        <div class="value green">✓ 設計済み</div>
+      </div>
+      <div class="status-item">
+        <div class="label">Money Mgmt</div>
+        <div class="value red">✗ 未作成</div>
+      </div>
+      <div class="status-item">
+        <div class="label">全体進捗</div>
+        <div class="value orange">67%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  🦀 SwingClaw v9.3 — Grand Master Final Edition — Visual Strategy Guide<br>
+  Built by Team J&B © 2026
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.fade-in').forEach(el => {
+    observer.observe(el);
+    setTimeout(() => el.classList.add('visible'), 500);
+  });
+</script>
+
+</body>
+</html>
